@@ -18,7 +18,7 @@ const SHARED={};const shared=(k,f,res)=>SHARED[k]||(SHARED[k]=bake(f(),res,120))
 function rig(id,res=LOW){const k=id+'@'+res;let e=RC[k];if(e){e.used=++USE;return e.p}
  e=RC[k]={used:++USE};e.p=(async()=>{const b=id.replace(/\d$/,''),f=+id.slice(-1);KIT.fur=1;WEAR.sl=WEAR.hold=null;const r=RIG[id](),o={...r},sl=r.sleeve===undefined?WEAR.sl:r.sleeve,hold=WEAR.hold;KIT.fur=0;const c=PAWC[id]||PAWC[b]||[r.c,r.s],m=moveOf(b,f),B=await bakeAll([...PARTS.map(p=>r[p]&&[r[p]]),c[0]&&[pawS(c[0],c[1],sl),90],hold&&[hold[0],170]],res);PARTS.forEach((p,i)=>o[p]=B[i]);
   if(c[0])o.paw=B[PARTS.length];if(hold){o.hold=B[PARTS.length+1];o.holdR=(hold[1]||0)*Math.PI/180}const tk=TOOL[id]?id:TOOL[b]?b:0;if(tk&&!(f==5&&b=='otter')&&!(f==5&&b=='capy'))o.tool=await shared(tk+'@'+res,TOOL[tk],res);o.id=id;o.m=m;o.col=ECOL[KIND[b].el];e.v=o;trim();return o})();return e.p}
-function trim(){for(const [big,max] of [[1,3],[0,46]]){const l=Object.entries(RC).filter(([k,e])=>e.v&&(+k.split('@')[1]>1)==!!big);if(l.length>max)l.sort((a,b)=>a[1].used-b[1].used).slice(0,l.length-max).forEach(([k])=>delete RC[k])}}
+function trim(){for(const [big,max] of [[1,3],[0,typeof FIG=='undefined'?46:28]]){const l=Object.entries(RC).filter(([k,e])=>e.v&&(+k.split('@')[1]>1)==!!big);if(l.length>max)l.sort((a,b)=>a[1].used-b[1].used).slice(0,l.length-max).forEach(([k])=>delete RC[k])}}
 // asked again and again while a figure is on screen: three are painted at a time, and what is no longer asked for is not painted
 const ASK=new Map();let PAINT=0;
 function paintNext(){const t=performance.now();for(const [id,q] of ASK){if(PAINT>2)return;ASK.delete(id);if(t-q>700)continue;PAINT++;rig(id).catch(()=>{}).then(()=>{PAINT--;paintNext()})}}

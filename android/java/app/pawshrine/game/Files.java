@@ -35,6 +35,8 @@ final class Files {
                 return "font/woff2";
             case "png":
                 return "image/png";
+            case "webp":
+                return "image/webp";
             case "txt":
                 return "text/plain";
             case "webmanifest":

@@ -197,7 +197,8 @@ node tools/build.js && node tests/web.js && node tests/webkit.js
 | Layer | Technology |
 |-------|------------|
 | Picture | Canvas 2D |
-| Characters and maps | Drawn in code as SVG parts, painted once and then moved |
+| Characters | One painted picture for each of the 268 figures, bent softly in code so that it breathes, blinks, turns and attacks |
+| Maps, enemies and panels | Drawn in code as SVG parts, painted once and then moved |
 | Rules | Plain JavaScript without a DOM, so stages also run in Node |
 | Sound | Web Audio |
 | Offline | Service worker and web app manifest |
@@ -211,6 +212,7 @@ node tools/build.js && node tests/web.js && node tests/webkit.js
 | `app/js/logic.js`, `logic2.js`, `stages.js`, `roster.js`, `roster2.js` | Rules, stages, guardians and their traits |
 | `app/js/cast.js`, `cast2.js` to `cast5.js`, `foes.js`, `foes2.js`, `sprites.js` | Drawings of guardians and enemies |
 | `app/js/rig.js`, `moves.js` | How the characters move |
+| `app/js/paint.js`, `figs.js`, `app/figs/` | The painted guardians and how they move |
 | `app/js/view.js`, `fx2.js`, `main.js` | The battle picture and all screens |
 | `app/js/sfx.js`, `sfx2.js`, `sounds.js`, `voices.js` | Sounds and animal voices |
 | `app/js/music.js`, `jingles.js`, `app/music/` | Music, one file for each piece |
@@ -222,6 +224,7 @@ node tools/build.js && node tests/web.js && node tests/webkit.js
 
 ## Credits
 
+- Guardian pictures: our own designs, painted on our own computer with the open model FLUX.2 klein 4B (Apache 2.0)
 - Sounds: CC0 recordings by Kenney, OpenGameArt, FSD50K and Wyzowl ([`docs/SOUNDS.md`](docs/SOUNDS.md))
 - Music: original, played with the free FluidR3 GM and MuseScore General sound fonts ([`tools/music`](tools/music/CREDITS.txt))
 - Baloo 2, SIL Open Font License ([`app/OFL-Baloo2.txt`](app/OFL-Baloo2.txt))

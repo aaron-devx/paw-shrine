@@ -1,5 +1,6 @@
 // Draws a running Game on a canvas and handles touch: drag guardians, scroll the map, tap capsules.
 // Text is put together from painted letters. Outlined text drawn directly is slow on phones.
+const sizeOf=(u,r)=>r.pt?(r.behind?.57:.63):u.f>3?.54:u.f==3?.6:.64;
 const GLY={},GB=72,GM=document.createElement('canvas').getContext('2d');
 const glyph=(ch,c,o)=>{const k=ch+c+o;if(GLY[k])return GLY[k];GM.font=`800 ${GB}px "Baloo 2",system-ui,sans-serif`;const w=GM.measureText(ch).width,mk=f=>{const v=document.createElement('canvas');v.width=Math.ceil(w)+30;v.height=GB*1.5;const q=v.getContext('2d');q.font=GM.font;q.lineJoin='round';q.lineWidth=GB*.26;q.strokeStyle=o;q.fillStyle=c;f?q.fillText(ch,15,GB*1.05):q.strokeText(ch,15,GB*1.05);return v};return GLY[k]={w,a:mk(0),b:mk(1)}};
 const NUM=(g,x,y,t,s,c='#fff',o='#33182b')=>{t=String(t);const l=[],k=s/GB;let W=0;for(const ch of t){const q=glyph(ch,c,o);l.push(q);W+=q.w}for(const n of ['a','b']){let X=x-W*k/2;for(const q of l){g.drawImage(q[n],X-15*k,y-GB*1.05*k,q[n].width*k,q[n].height*k);X+=q.w*k}}};
@@ -108,10 +109,10 @@ class View{
  slower(){if(this.Q>.8)this.Q=.65;else if(this.Q>.5)this.Q=.4;else return false;this.size();return true}
  spr(m,x,y,s=1,r=0,sx=1,sy=1){const g=this.g;g.save();g.translate(x,y);if(r)g.rotate(r);g.scale(s*sx,s*sy);put(g,m);g.restore()}
  unit(u,x,y,held){const g=this.g,id=u.k+u.f,r=now(id),t=this.gm.t;if(!r){g.save();g.globalCompositeOperation='lighter';glo(g,'#ffe9a0',x,y,60+Math.sin(this.T*8)*12);g.restore();return}
-  const F=u.fxm,strong=u.f>3&&!u.tmp;if(F&&(this.T-F.t0>F.d||held))u.fxm=0;else if(F){this.shape(u,x,y,u.f>3?.54:u.f==3?.6:.64,r,F);return}
-  const rider=u.on&&!held,age=u.fxm===0?this.T-(u.fxb??(u.fxb=this.T)):t-u.born,s=(u.f>3?.54:u.f==3?.6:.64)*(held?1.12:1)*(rider?.78:1),pop=age<.45?1+Math.sin(age/.45*Math.PI)*.28*(1-age/.45)+(age<.12?age/.12-1:0)*.8:1;if(rider)y-=66;
+  const F=u.fxm,strong=u.f>3&&!u.tmp;if(F&&(this.T-F.t0>F.d||held))u.fxm=0;else if(F){this.shape(u,x,y,sizeOf(u,r),r,F);return}
+  const rider=u.on&&!held,age=u.fxm===0?this.T-(u.fxb??(u.fxb=this.T)):t-u.born,s=(sizeOf(u,r))*(held?1.12:1)*(rider?.78:1),pop=age<.45?1+Math.sin(age/.45*Math.PI)*.28*(1-age/.45)+(age<.12?age/.12-1:0)*.8:1;if(rider)y-=66;
   let p=0;const at=t-u.at,bg=t-(u.big??-9),sp=bg<1.05&&r.m!==MOVE.fan;u.eng=(u.eng||0)+((!held&&!u.st&&!sp&&at<1.7?1:0)-(u.eng||0))*Math.min(1,this.dt*7);if(!held&&!u.st&&r.m){if(sp)p=bg/1.05||.001;else if(r.m===MOVE.fan){if(u.busy||at<.3)p=(u.a/6.2832)%1||.001}else{const cd=(KIND[u.k].cd||4)/(u.spd||1);p=r.m.s+at/Math.max(.26,Math.min(r.m.T,cd*.96));if(p>=1||at<0)p=0}}
-  if(strong&&!held)this.aura(u,x,y,true);g.save();if(u.tmp)g.globalAlpha=.7;g.translate(x,y+T*.38);if(held)g.rotate(Math.sin(this.T*14)*.05);g.scale(s*pop,s*pop);g.translate(0,-r.feet*r.sc);drawRig(g,r,{t:this.T,seed:u.id*.37,sleep:!!u.st&&u.st.k!='para',atk:p,dir:u.aim||1,eng:held?0:u.eng,look:(u.aim||0)*(at<1?.8:.2),shadow:rider?0:1});g.restore();if(strong&&!held)this.aura(u,x,y,false);
+  if(strong&&!held)this.aura(u,x,y,true);g.save();if(u.tmp)g.globalAlpha=.7;g.translate(x,y+T*.38);if(held)g.rotate(Math.sin(this.T*14)*.05);g.scale(s*pop,s*pop);g.translate(0,-r.feet*r.sc);if(r.pt&&u.aim&&at<1.7&&!u.st)u.fc=(u.fc??r.F.f)+(Math.sign(u.aim)-(u.fc??r.F.f))*Math.min(1,this.dt*11);drawRig(g,r,{t:this.T,seed:u.id*.37,sleep:!!u.st&&u.st.k!='para',atk:p,dir:u.aim||1,face:u.fc,eng:held?0:u.eng,look:(u.aim||0)*(at<1?.8:.2),shadow:rider?0:1});g.restore();if(strong&&!held)this.aura(u,x,y,false);
   if(held)this.power(u,x,y);if(u.st)this.status(u,x,y);else if(u.slowT>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.5;glo(g,'#ff7a2a',x,y+20,96);g.restore()}else if(u.fast>0&&Math.random()<.08*this.Q)this.add({k:'starlet',x:x+(Math.random()-.5)*110,y:y+60,vy:-130,s:.6,c:'#fff0a0',L:.6})}
  // the strength of a guardian, always at its feet
  power(u,x,y){if(u.on)y-=66;NUM(this.g,x,y+T*.53,short(Math.max(1,Math.round(this.gm.dmg(u)))),44,FC[u.f])}
