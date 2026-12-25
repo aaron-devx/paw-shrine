@@ -1,0 +1,2 @@
+// Wins, hearts and time for a good (.9 s), normal (2 s) and slow (4 s) robot player. node check.js from to step games
+const {play,teamOf}=require('./core.js');const [a,b,k,N]=process.argv.slice(2).map(Number);for(let n=a;n<b;n+=k){const f=e=>{let w=0,h=0,t=0;for(let s=0;s<N;s++){const g=play({n,seed:s+31,team:teamOf(n*3+s),every:e,maxT:520});if(g.over=='win'){w++;h+=g.hearts}t+=g.t}return `${w}/${N} ${String((h/Math.max(1,w))|0).padStart(2)}h ${(t/N)|0}s`};console.log(String(n+1).padStart(3),f(.9),' |',f(2),' |',f(4))}
