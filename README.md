@@ -159,10 +159,10 @@ The game needs no `npm install` and no build step.
 
 ```bash
 # dist/www is the website and also holds the app's files
-node tools/build.js 1.0
+node tools/build.js 1.0.1
 
 # dist/PawShrine.apk, signed with your own key
-KEY=my.jks KEY_PASS=password.txt android/build.sh 1.0
+KEY=my.jks KEY_PASS=password.txt android/build.sh 1.0.1
 ```
 
 Every push to `main` puts the website online. The Android build needs no Gradle, and the app asks for no internet permission.
@@ -180,6 +180,9 @@ node tests/tour.js && node tests/all.js 0 8
 
 # saves, updates and backup codes
 node tests/saves.js
+
+# sound that starts with a tap, also with the silent switch on
+node tests/sound.js
 
 # the website with the internet gone, in Chromium and in WebKit, the engine of Safari
 node tools/build.js && node tests/web.js && node tests/webkit.js
