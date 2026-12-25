@@ -4,7 +4,7 @@
   <img src="assets/banner.webp" alt="Paw Shrine, merge tower defense: a nine-tailed white and red fox with a tiger, a capybara in a hot tub, a cat, a shiba and other guardians" width="100%" />
 </p>
 
-### **Merge cute guardians. Stop the worms. Protect the shrine.**
+### **Merge animal guardians. Stop the worms. Protect the shrine.**
 
 **Paw Shrine: a vertical merge tower defense for iPhone and Android, playable with one thumb**
 
@@ -44,7 +44,7 @@
 <p align="center"><strong>See it in action:</strong></p>
 
 <p align="center">
-  <img src="assets/demo.webp" alt="Three battles: guardians on a grass field inside a ring road, and on a winding candy path" width="820" />
+  <img src="assets/demo.webp" alt="Three battles: guardians inside two ring roads and on a winding candy path" width="820" />
 </p>
 
 ## Play
@@ -60,13 +60,14 @@ On iPhone, add the icon **before** you start to play. The icon and the browser e
 | Action | How |
 |--------|-----|
 | Move a guardian | Drag it to any free grass tile |
-| Merge | Drag it onto an equal one |
+| Merge | Drag it onto an equal one. The battle slows down while you hold a guardian, and arrows show where it can merge |
+| Auto merge | **Auto merge** at the top joins pairs up to form 3. You choose the last form |
 | Look around | Drag the ground up or down |
 | Speed | **1x**, **2x**, **3x** at the top right |
 | Skills | They start by themselves |
 
 <p align="center">
-  <img src="assets/screens.webp" alt="Main screen, stage map, a summoned frog, the page of a guardian, and the special modes" width="100%" />
+  <img src="assets/screens.webp" alt="Main screen, stage map, the choice of a mutation, the page of the River dragon, and the merge guide" width="100%" />
 </p>
 
 ## How a stage works
@@ -74,7 +75,7 @@ On iPhone, add the icon **before** you start to play. The icon and the browser e
 1. A long worm comes down the path. Each number is the health of that part.
 2. Capsules roll the other way. Your guardians hit them open, and a new animal comes out.
 3. Two equal animals become the next form. There are four forms.
-4. Two of form 3 give you a choice: the safe form 4, or a **mutation** with a special effect. A mutation can fail, and then you get one form 2.
+4. Two of form 3 give you a choice: the safe form 4, or a **mutation** with a special effect. It succeeds in 60 to 80 of 100 tries. If it fails, you get one form 2. The Dream tapir in your team adds 15 to 30 points.
 5. Keep your hearts until the last wave. More hearts give more stars.
 
 ```text
@@ -87,19 +88,19 @@ Every fifth stage is a **ring road**: the enemies walk around your field, either
 
 ## Guardians
 
-20 animals with four forms each, and 32 mutations, each drawn as a new character. Every guardian has its own traits.
+48 animals with four forms each, and 76 mutations, each drawn as a new character. Every guardian has its own traits, attack, skill and voice.
 
 | Tier | Chance | Guardians |
 |------|--------|-----------|
-| Mythic | 1.5%, certain within 60 | Mythical fox, Moon tiger cub |
-| Legendary | 6.5%, certain within 20 | Red panda, Snow owl, Baby deer, Otter |
-| Epic | 22% | Capybara, Sushi cat, Thunder bunny, Axolotl, Ice penguin, Hedgehog |
-| Rare | 70% | Shiba, Duck, Frog, Hamster, Squirrel, Sheep, Chick, Turtle |
+| Mythic | 1.5%, certain within 60 | Mythical fox, Moon tiger cub, River dragon, Winter wolf |
+| Legendary | 6.5%, certain within 20 | Red panda, Snow owl, Baby deer, Otter, Temple lion, Black raven, Forest bear, White crane, White serpent, Dream tapir |
+| Epic | 22% | Capybara, Sushi cat, Thunder bunny, Axolotl, Ice penguin, Hedgehog, Tanuki, Smith monkey, Night bat, Octopus, Curling seal, Thunder boar, Barista koala, Chameleon |
+| Rare | 70% | Shiba, Duck, Frog, Hamster, Squirrel, Sheep, Chick, Turtle, Mouse, Pug, Baker pig, Cow, Goose, Skunk, Beaver, Sloth, Parrot, Llama, Gecko, Hippo |
 
 All guardians come from summons, paid with gems that you earn by playing. Three duplicates **awaken** a guardian for one star, and one duplicate is enough for a Mythic.
 
 <p align="center">
-  <img src="assets/guardians.webp" alt="All 20 guardians in form 4 and all 32 mutations" width="100%" />
+  <img src="assets/guardians.webp" alt="All 48 guardians in form 4 and all 76 mutations" width="100%" />
 </p>
 
 ## Worlds
@@ -159,10 +160,10 @@ The game needs no `npm install` and no build step.
 
 ```bash
 # dist/www is the website and also holds the app's files
-node tools/build.js 1.0.1
+node tools/build.js 1.1
 
 # dist/PawShrine.apk, signed with your own key
-KEY=my.jks KEY_PASS=password.txt android/build.sh 1.0.1
+KEY=my.jks KEY_PASS=password.txt android/build.sh 1.1
 ```
 
 Every push to `main` puts the website online. The Android build needs no Gradle, and the app asks for no internet permission.
@@ -173,7 +174,7 @@ Every push to `main` puts the website online. The Android build needs no Gradle,
 npm install --no-save playwright && npx playwright install chromium
 
 # rules, and the reach of each guardian on each path tile
-node tests/smoke.js && node tests/reach.js
+node tests/smoke.js && node tests/reach.js && node tests/new27.js
 
 # every screen, every guardian and enemy in all worlds
 node tests/tour.js && node tests/all.js 0 8
@@ -206,10 +207,11 @@ node tools/build.js && node tests/web.js && node tests/webkit.js
 
 | Path | Role |
 |------|------|
-| `app/js/logic.js`, `stages.js`, `roster.js` | Rules, stages, guardians and their traits |
-| `app/js/cast.js`, `cast2.js`, `foes.js`, `foes2.js`, `sprites.js` | Drawings of guardians and enemies |
+| `app/js/logic.js`, `logic2.js`, `stages.js`, `roster.js`, `roster2.js` | Rules, stages, guardians and their traits |
+| `app/js/cast.js`, `cast2.js` to `cast5.js`, `foes.js`, `foes2.js`, `sprites.js` | Drawings of guardians and enemies |
 | `app/js/rig.js`, `moves.js` | How the characters move |
-| `app/js/view.js`, `main.js` | The battle picture and all screens |
+| `app/js/view.js`, `fx2.js`, `main.js` | The battle picture and all screens |
+| `app/js/sfx.js`, `sfx2.js`, `sounds.js`, `voices.js` | Sounds and animal voices |
 | `app/js/save.js` | Progress, summons, levels, backup code |
 | `android/` | The Android app |
 | `tools/`, `icons/` | Build and app icons |

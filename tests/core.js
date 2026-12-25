@@ -1,8 +1,8 @@
 // Loads the rules of the game in Node, without a screen, and plays with a simple robot player.
 const fs=require('fs'),vm=require('vm'),path=require('path'),J=path.join(__dirname,'../app/js/');
-const src=['art','env','roster','logic','stages'].map(f=>fs.readFileSync(J+f+'.js','utf8')).join('\n');
+const src=['art','env','roster','roster2','logic','logic2','stages'].map(f=>fs.readFileSync(J+f+'.js','utf8')).join('\n');
 const box={console,Math,JSON,document:{createElement:()=>({getContext:()=>({})})}};vm.createContext(box);
-vm.runInContext(src+'\n;this.X={Game,KIND,TYPE,WORMB,SKILL,ROSTER,ROSTER_T,DMG,stage,plan,modePlan,chapOf,WORLDS,FIRST,STAGE_N,EXP_L,EXP_S,POWER,TUNE,cell,T,COLS}',box);
+vm.runInContext(src+'\n;this.X={Game,KIND,MM,TYPE,WORMB,SKILL,ROSTER,ROSTER_T,DMG,stage,plan,modePlan,chapOf,WORLDS,FIRST,STAGE_N,EXP_L,EXP_S,POWER,TUNE,cell,T,COLS}',box);
 const X=box.X;
 const rng=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+0x9E3779B9|0,((s^s>>>13)>>>0)/4294967296);
 // one move of the robot: tap a capsule, wake, dodge lightning, merge, move forward
