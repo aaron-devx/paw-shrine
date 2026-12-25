@@ -1,5 +1,5 @@
 // Screens: home, map, guardians, summon, modes, battle. All text and rewards go through save.js.
-{const $=q=>document.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],VERSION='1.0';
+{const $=q=>document.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],VERSION='1.0.1';
 const ic=(s,b=100)=>`<svg viewBox="${-b/2} ${-b/2} ${b} ${b}" aria-hidden="true">${s}</svg>`,F0={fur:0};
 const sd=(r,q)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?q:r;d+=(i?'L':'M')+(Math.cos(a)*k).toFixed(1)+','+(Math.sin(a)*k).toFixed(1)}return d+'Z'};
 const IC={coin:()=>S(el(0,0,40,40),'#ffd24d','#c9790f',{w:9,...F0,in:P('M0,22 C-24,8 -24,-14 -10,-14 C-4,-14 0,-9 0,-6 C0,-9 4,-14 10,-14 C24,-14 24,8 0,22Z','#c9790f')}),gem:()=>S('M-40,-8 L-20,-34 H20 L40,-8 L0,40Z','#6fe0ff','#2a62d4',{w:9,...F0,in:P('M-40,-8 H40 L20,-34 H-20Z','#fff','opacity=".5"')+L('M-16,-8 L0,38 L16,-8 L0,-34Z','#e8fbff',4)}),heart:()=>S('M0,38 C-46,6 -44,-32 -18,-32 C-6,-32 0,-22 0,-16 C0,-22 6,-32 18,-32 C44,-32 46,6 0,38Z','#ff6a80','#b8142f',{w:9,...F0}),star:()=>S(sd(44,20),'#ffe25a','#e0861c',{w:9,...F0}),

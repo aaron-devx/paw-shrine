@@ -3,4 +3,4 @@ Object.assign(MIX,{slash:[['whoosh',.4,1.25],['steel',.1,1.6]],chop:[['steel',.1
  coin:[['chime',.35,1.4]],level:[['chime',.5,1.2],['spark',.35,1,.08]],awaken:[['magic',.7],['grow',.5,1,.15],['cheer',.3,1,.5]],star:[['chime',.55]],buy:[['tap',.4],['chime',.3,1.1]],reveal:[['spark',.45],['chime',.35]],reveal2:[['magic',.7],['cheer',.45,1,.15],['drum',.4]]});
 Object.assign(GAPS,{slash:.09,chop:.1,jet:.12,tongue:.1,root:.12,freeze:.16,drum:.3,no:.2,zap:.08,pip:.1});
 let AMB=true;const forest0=forest;forest=function(){if(AMB)forest0()};
-function setAmb(a){AMB=a;if(FOREST){if(!a)try{FOREST.s?.stop()}catch{}}else if(a&&AC)forest0()}
+function setAmb(a){AMB=a;if(!AC)return;session();if(!FOREST){if(a)forest0()}else if(a)FOREST();else try{FOREST.end=0;FOREST.s?.stop()}catch{}}
