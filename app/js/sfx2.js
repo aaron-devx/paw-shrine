@@ -1,0 +1,6 @@
+// Sounds for the new attacks and effects, mixed from the same recordings.
+Object.assign(MIX,{slash:[['whoosh',.4,1.25],['steel',.1,1.6]],chop:[['steel',.12,1.9]],jet:[['splash',.3,1.25]],tongue:[['spring',.3,1.5]],root:[['grass',.7,.7],['slam',.14,1.7]],roar:[['roar',.45,1.35],['whoosh',.3]],drum:[['drum',.4,1.15]],freeze:[['glass',.2,1.5],['spark',.25,1.3]],thaw:[['glass',.5,.8],['stone',.3,1.3]],eclipse:[['gong',.55,.7],['magic',.4,.7]],clock:[['bell',.4,1.5],['bell',.3,1.2,.2]],storm:[['whoosh',.6,.6],['whoosh',.5,.75,.3]],poof:[['whoosh',.3,1.4]],warn:[['zap',.2,.7]],worm:[['slam',.35,.8],['roar',.2,1.5,.1]],skill:[['magic',.5],['chime',.35,1,.08]],
+ coin:[['chime',.35,1.4]],level:[['chime',.5,1.2],['spark',.35,1,.08]],awaken:[['magic',.7],['grow',.5,1,.15],['cheer',.3,1,.5]],star:[['chime',.55]],buy:[['tap',.4],['chime',.3,1.1]],reveal:[['spark',.45],['chime',.35]],reveal2:[['magic',.7],['cheer',.45,1,.15],['drum',.4]]});
+Object.assign(GAPS,{slash:.09,chop:.1,jet:.12,tongue:.1,root:.12,freeze:.16,drum:.3,no:.2,zap:.08,pip:.1});
+let AMB=true;const forest0=forest;forest=function(){if(AMB)forest0()};
+function setAmb(a){AMB=a;if(FOREST){if(!a)try{FOREST.s?.stop()}catch{}}else if(a&&AC)forest0()}
