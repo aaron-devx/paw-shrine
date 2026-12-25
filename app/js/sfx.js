@@ -4,12 +4,12 @@ const MIX={ // [sound, volume, pitch, delay]
  hit:[['hit',.34]],crit:[['crit',.5],['critb',.14,1,.03]],stone:[['stone',.34]],kill:[['squish',.42],['bub',.16,1.1,.05]],bosskill:[['big',.8],['broar',.5,.9],['stone',.3,.8,.35],['steel',.4,1,.7],['cheer',.3,1,.9]],
  open:[['glass',.34],['bub',.36]],merge:[['grow',.36],['chime',.34,1,.12],['spark',.12,1.1,.2]],evolve:[['grow',.4],['steel',.44,1,.1],['spark',.2,1,.3]],mutate:[['morph',.4],['magic',.45,1,.25],['bolt',.25,.9,.85],['steel',.42,1,.9],['spark',.24,1,1]],fail:[['fail1',.45],['fail2',.32,1,.35],['steam',.18,.8,.1]],
  splash:[['splash',.3]],lava:[['sizzle',.2],['boom',.2,1.3]],fire:[['flame',.32]],firerain:[['fireball',.42],['flame',.3,.85,.2],['boom',.24,1.15,.4]],boom:[['boom',.36,1.1]],pulse:[['flame',.24,1.2]],wave:[['wave',.55],['splash',.2,.8,.3]],
- pick:[['pick',1.1]],drop:[['grass',.42]],no:[['no',.32]],eat:[['eat',.44]],leak:[['gong',.42],['thud',.4,.9]],win:[['win',.5],['cheer',.26,1,.5],['drum',.3]],lose:[['lose',.5]],shake:[['shake',.42]],tap:[['tap',2]],
+ pick:[['pick',1.1]],drop:[['grass',.42]],no:[['no',.32]],eat:[['eat',.44]],leak:[['gong',.42],['thud',.4,.9]],shake:[['shake',.42]],tap:[['tap',2]],
  stun:[['bell',.32,1.2],['thud',.3,1.2]],zap:[['zap',.28]],heal:[['heal',.28]],sleep:[['spore',.32],['chime',.14,.7,.1]],boss:[['drum',.5],['broar',.55,1,.25],['gong',.26,.7,.1],['drum',.4,.85,.6]],toad:[['frog',.42]],quake:[['big',.42,1.15],['thud',.3]],shell:[['shell',.42]],block:[['metal',.36]],split:[['squish',.4,1.3],['bub',.24,1.2]],
  steal:[['spring',.36]],bite:[['bite',.32]],summon:[['magic',.32,1.2],['whoosh',.2]],wake:[['spring',.3,1.2],['chime',.16,1.4,.08]]};
 const GAPS={hit:.075,stone:.08,crit:.1,splash:.1,lava:.14,block:.12,pulse:.3,bite:.12,boom:.1,kill:.07,fire:.12};
 // iPhone: "playback" lets the game be heard with the silent switch on, like a video. With all sounds off the player's own music goes on.
-function session(){try{if(navigator.audioSession)navigator.audioSession.type=MUTE&&!AMB?'ambient':'playback'}catch{}}
+function session(){try{if(navigator.audioSession)navigator.audioSession.type=MUTE&&!AMB&&!MUSIC?'ambient':'playback'}catch{}}
 // Safari starts sound only at the end of a touch, and only if something is played right there. It can also stop it after a call or a break.
 function wakeAudio(){session();if(AC.state=='running')return;try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,AC.sampleRate);s.connect(AC.destination);s.start(0);AC.resume()?.catch?.(()=>{})}catch{}}
 // Opens one text of a recording. A phone opens only a few at the same time.
@@ -27,6 +27,6 @@ function one(k,v,r=1,at=0,loop){if(voices>21)return;const D=BUF[k],n=SOUND[k]?.l
 // birds and wind, two copies that fade into each other so no gap is heard
 function forest(){if(FOREST||!BUF.forest?.[0])return;const D=BUF.forest[0].duration;const go=()=>{if(AMB&&!document.hidden&&AC.state=='running'&&!(go.end>AC.currentTime+2.5)){go.end=AC.currentTime+D;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=BUF.forest[0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+2);g.gain.setValueAtTime(.1,t+D-2.2);g.gain.linearRampToValueAtTime(0,t+D-.1);s.connect(g).connect(AC.destination);s.start();go.g=g;go.s=s}};go();FOREST=go;setInterval(go,(D-2)*1000)}
 // a: the form for a merge, the element ('Fire') for a hit
-function sfx(n,a){if(!AC||MUTE||AC.state!='running')return;if(!MIX[n]){if(n.slice(0,6)!='skill_')return;n='skill_'+((typeof KIND!='undefined'&&KIND[n.slice(6)]?.el)||'');if(!MIX[n])n='skill'}const t=AC.currentTime;if(t-(LASTS[n]??-1)<(GAPS[n]||.05))return;LASTS[n]=t;const up=n=='merge'?1+((a||2)-2)*.14:1;for(const [k,v,r=1,d=0] of MIX[n])one(k,v,r*up,d);if((n=='hit'||n=='crit')&&a&&HITEL[a]&&t-(LASTS.el??-1)>.16){LASTS.el=t;one(...HITEL[a])}}
+function sfx(n,a){if(!AC||MUTE||AC.state!='running')return;if(!MIX[n]){if(n.slice(0,6)!='skill_')return;n='skill_'+((typeof KIND!='undefined'&&KIND[n.slice(6)]?.el)||'');if(!MIX[n])n='skill'}const t=AC.currentTime;if(t-(LASTS[n]??-1)<(GAPS[n]||.05))return;LASTS[n]=t;const up=n=='merge'||n=='rise'?1+((a||2)-2)*.14:1;for(const [k,v,r=1,d=0] of MIX[n])one(k,v,r*up,d);if((n=='hit'||n=='crit')&&a&&HITEL[a]&&t-(LASTS.el??-1)>.16){LASTS.el=t;one(...HITEL[a])}}
 function setMute(m){MUTE=m;if(AC)session()}
 for(const e of ['touchend','pointerup','click','keydown'])addEventListener(e,startAudio,true);

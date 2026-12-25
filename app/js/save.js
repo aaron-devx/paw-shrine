@@ -1,12 +1,13 @@
 // The player's progress. One versioned record; a new version of the game changes the old record step by step and never throws it away.
 const SAVE_V=1,SKEY='pawshrine.save',BKEY='pawshrine.before';
 const today=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const NEWS=()=>({v:SAVE_V,id:Math.random().toString(36).slice(2,8),coins:300,gems:1000,own:{},team:[],stars:{},open:0,pull:{n:0,l:0,m:0,first:0},opt:{snd:1,voc:1,amb:1,shake:1,speed:1,q:0,auto:0},codes:[],seen:{},tip:{},run:null,best:{endless:0,rush:0,daily:0},rushPaid:0,endPaid:0,st:{wins:0,merges:0,muts:0,boss:0,kills:0,pulls:0,stars:0},day:{d:'',gift:0,wins:0,merges:0,pulls:0,got:[],daily:0},got:[],made:today()});
+const NEWS=()=>({v:SAVE_V,id:Math.random().toString(36).slice(2,8),coins:300,gems:1000,own:{},team:[],stars:{},open:0,pull:{n:0,l:0,m:0,first:0},opt:{snd:1,mus:1,voc:1,amb:1,shake:1,speed:1,q:0,auto:0},codes:[],seen:{},met:{},tip:{},run:null,best:{endless:0,rush:0,daily:0},rushPaid:0,endPaid:0,st:{wins:0,merges:0,muts:0,boss:0,kills:0,pulls:0,stars:0},day:{d:'',gift:0,wins:0,merges:0,pulls:0,got:[],daily:0},got:[],made:today()});
 // MIGRATE[n] turns a record of version n into version n+1. Version 1.1 or 1.2 of the game adds a line here.
 const MIGRATE={};
 // Fills in everything that an older record does not have yet, and keeps everything that it has.
 const fill=(a,b)=>{for(const k in b)if(a[k]===undefined)a[k]=b[k];else if(b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]=='object')fill(a[k],b[k]);return a};
-function upgrade(o,to=SAVE_V){if(!o||typeof o!='object'||!o.own||!(o.v>0))return null;while(o.v<to&&MIGRATE[o.v]){o=MIGRATE[o.v](o);}o.v=Math.max(o.v,to);o=fill(o,NEWS());
+// MET: the enemies that the player has seen. A record from before 1.2 gets those of every stage it has won.
+function upgrade(o,to=SAVE_V){if(!o||typeof o!='object'||!o.own||!(o.v>0))return null;while(o.v<to&&MIGRATE[o.v]){o=MIGRATE[o.v](o);}o.v=Math.max(o.v,to);const old=!o.met;o=fill(o,NEWS());if(old)try{const m=o.met;for(const n in o.stars)for(const w of plan(+n).waves){if(w.segs)m[w.type||'worm']=1;for(const q of w.mobs||[])m[q[0]]=1}WORLDS.slice(0,o.best.rush).forEach(w=>m[w.boss]=1)}catch{}
  for(const k of Object.keys(o.own)){const q=o.own[k];if(!RBY[k])continue;q.l=Math.max(1,q.l|0);q.s=Math.max(0,Math.min(5,q.s|0));q.d=Math.max(0,q.d|0)}o.team=o.team.filter(k=>o.own[k]&&RBY[k]).slice(0,5);for(const k of ['coins','gems'])o[k]=Math.max(0,Math.floor(+o[k]||0));return o}
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 const parse=t=>{try{return upgrade(JSON.parse(t))}catch{return null}};

@@ -184,6 +184,7 @@ node tests/saves.js
 
 # sound that starts with a tap, also with the silent switch on
 node tests/sound.js
+node tests/music.js
 
 # the website with the internet gone, in Chromium and in WebKit, the engine of Safari
 node tools/build.js && node tests/web.js && node tests/webkit.js
@@ -212,6 +213,7 @@ node tools/build.js && node tests/web.js && node tests/webkit.js
 | `app/js/rig.js`, `moves.js` | How the characters move |
 | `app/js/view.js`, `fx2.js`, `main.js` | The battle picture and all screens |
 | `app/js/sfx.js`, `sfx2.js`, `sounds.js`, `voices.js` | Sounds and animal voices |
+| `app/js/music.js`, `jingles.js`, `app/music/` | Music, one file for each piece |
 | `app/js/save.js` | Progress, summons, levels, backup code |
 | `android/` | The Android app |
 | `tools/`, `icons/` | Build and app icons |
@@ -221,6 +223,7 @@ node tools/build.js && node tests/web.js && node tests/webkit.js
 ## Credits
 
 - Sounds: CC0 recordings by Kenney, OpenGameArt, FSD50K and Wyzowl ([`docs/SOUNDS.md`](docs/SOUNDS.md))
+- Music: original, played with the free FluidR3 GM and MuseScore General sound fonts ([`tools/music`](tools/music/CREDITS.txt))
 - Baloo 2, SIL Open Font License ([`app/OFL-Baloo2.txt`](app/OFL-Baloo2.txt))
 
 ## License

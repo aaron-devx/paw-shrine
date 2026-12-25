@@ -97,7 +97,7 @@ class View{
   case 'heart':this.word(540,this.cam+this.vh*.3,'+1 heart','#ff9fc4');s?.('heal');break;
   case 'vanish':this.smoke(x,y,14,'#b08aff',110,240);s?.('sleep');break;
   case 'worm':{const p=this.gm.st.path.pts[30];this.smoke(p[0],p[1]+40,8,'#b9a08a',80,170);s?.('worm');break}
-  case 'win':case 'lose':this.o.end?.(e.type,this.gm);s?.(e.type);break}}
+  case 'win':case 'lose':this.o.end?.(e.type,this.gm);break}}
  later(t,f){(this.q=this.q||[]).push([t,f])}
  // paints the next forms of the guardians on the field one by one, in quiet moments, so that a merge never has to wait for a picture
  ahead(){if(this.busy||(this.nx=(this.nx||0)-this.dt)>0)return;this.nx=.35;for(const u of this.gm.units){const w=u.f<4?[u.f+1]:[];if(u.f==3)w.push(...RBY[u.k].m.map((_,i)=>5+i));for(const f of w)if(!RC[u.k+f+'@'+LOW]){this.busy=true;const go=()=>rig(u.k+f).then(()=>this.busy=false,()=>this.busy=false);window.requestIdleCallback?requestIdleCallback(go,{timeout:900}):setTimeout(go,30);return}}}
