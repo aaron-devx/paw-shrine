@@ -61,7 +61,7 @@ On iPhone, add the icon **before** you start to play. The icon and the browser e
 |--------|-----|
 | Move a guardian | Drag it to any free grass tile |
 | Merge | Drag it onto an equal one. The battle slows down while you hold a guardian, and arrows show where it can merge |
-| Auto merge | **Auto merge** at the top joins pairs up to form 3. You choose the last form |
+| Auto merge | **Auto merge** at the top joins equal pairs, finished guardians too. Only for two of form 3 you choose the last form |
 | Look around | Drag the ground up or down |
 | Speed | **1x**, **2x**, **3x** at the top right |
 | Skills | They start by themselves |

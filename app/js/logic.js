@@ -51,18 +51,19 @@ class Game{
  mk(k,f,c,r){const q=cell(c,r,this.st.top);const u={id:this.uid++,k,f,c,r,x:q[0],y:q[1],a:this.rand()*6.28,cd:.4+this.rand()*.6,at:-9,born:-9,aim:0,wave:3,m:1,spd:1,cr:.08,sit:this.t,n:0,sp:0,x1:6+this.rand()*3,z:{}};this.refresh(u);return u}
  at(c,r,not){let o=null;for(const v of this.units)if(v!==not&&v.c==c&&v.r==r&&(!o||v.on))o=v;return o}
  drop(u,c,r){if(c==u.c&&r==u.r)return 'back';if(u.st&&u.st.k!='para')return 'no';const o=this.at(c,r,u);
-  if(o){if(o.k==u.k&&o.f==u.f&&u.f<4&&!(u.tmp||o.tmp)){if(u.f==3){this.choice={a:u,b:o};return 'choice'}this.fuse(u,o,u.f+1);return 'merge'}
+  if(o){if(o.k==u.k&&o.f==u.f&&!(u.tmp||o.tmp)){if(u.f==3){this.choice={a:u,b:o};return 'choice'}this.fuse(u,o,u.f>3?u.f:u.f+1);return 'merge'}
    if(o.k=='turtle'&&o.f==5&&!u.riders&&!this.units.some(v=>v.on==o.id)&&!(u.k=='turtle'&&u.f==5)){this.put(u,c,r);u.on=o.id;return 'move'}
    if(o.on||u.on||this.blocked.has(c+','+r))return 'no';const a=[u.c,u.r];this.put(u,c,r);this.put(o,...a);return 'swap'}
   if(!this.free(c,r))return 'no';this.put(u,c,r);return 'move'}
  put(u,c,r){const rid=this.units.find(v=>v.on==u.id);u.on=null;u.c=c;u.r=r;[u.x,u.y]=cell(c,r,this.st.top);u.sit=this.t;u.sp=0;if(rid){rid.c=c;rid.r=r;rid.x=u.x;rid.y=u.y}this.say('drop',{x:u.x,y:u.y});this.refresh(u)}
- fuse(u,o,f){const keep=this.units.filter(v=>v.on==u.id||v.on==o.id);this.units=this.units.filter(v=>v!==u&&v!==o);const n=this.mk(o.k,f,o.c,o.r);n.on=o.on;n.born=this.t;n.merged=1;this.units.push(n);keep.forEach(v=>{v.on=null;const q=this.near(v.x,v.y);if(q)this.put(v,...q)});this.merges++;this.best=Math.max(this.best,f);this.say('merge',{x:n.x,y:n.y,f,k:o.k,u:n});this.thaw(n.c,n.r);return n}
+ // Two finished guardians of the same form or mutation keep it, and their strengths (pw) add up: two new ones hit two times as hard, and a little faster, because one place now does the work of two.
+ fuse(u,o,f){const pw=u.f>3&&f==u.f?(u.pw||1)+(o.pw||1):0;const keep=this.units.filter(v=>v.on==u.id||v.on==o.id);this.units=this.units.filter(v=>v!==u&&v!==o);const n=this.mk(o.k,f,o.c,o.r);n.on=o.on;n.born=this.t;n.merged=1;if(pw){n.pw=pw;n.sit=o.sit;n.x1=Math.min(u.x1,o.x1);n.z={...o.z};if(u.z.bank)n.z.bank=(o.z.bank||0)+u.z.bank}this.units.push(n);keep.forEach(v=>{v.on=null;const q=this.near(v.x,v.y);if(q)this.put(v,...q)});this.refresh(n);this.merges++;this.best=Math.max(this.best,f);this.say('merge',{x:n.x,y:n.y,f,k:o.k,u:n,pw});this.thaw(n.c,n.r);return n}
  // guardians that can merge with u
- mates(u){return u.f>3||u.tmp||u.st&&u.st.k!='para'?[]:this.units.filter(o=>o!==u&&o.k==u.k&&o.f==u.f&&!o.tmp)}
+ mates(u){return u.tmp||u.st&&u.st.k!='para'?[]:this.units.filter(o=>o!==u&&o.k==u.k&&o.f==u.f&&!o.tmp)}
  // how much of the path a guardian reaches from its tile
  cover(u){let n=0;for(let i=0;i<this.path.pts.length;i+=10){const p=this.path.pts[i];if(Math.hypot(p[0]-u.x,p[1]-u.y)<u.R)n++}return n}
- // auto merge: joins one pair on the better of the two tiles. Two of form 3 wait for the player, who chooses the form.
- autoMerge(){if(this.choice||this.over)return null;for(const u of [...this.units].sort((a,b)=>a.f-b.f)){if(u.f>2||u.held||u.on)continue;const o=this.mates(u).find(v=>!v.held&&!v.on&&!this.units.some(w=>w.on==v.id||w.on==u.id));if(!o)continue;const [a,b]=this.cover(u)>this.cover(o)?[o,u]:[u,o];this.say('hop',{x:a.x,y:a.y,X:b.x,Y:b.y,f:a.f});return this.fuse(a,b,a.f+1)}return null}
+ // auto merge: joins one pair on the better of the two tiles. Finished guardians join too. Two of form 3 wait for the player, who chooses the form.
+ autoMerge(){if(this.choice||this.over)return null;for(const u of [...this.units].sort((a,b)=>a.f-b.f)){if(u.f==3||u.held||u.on)continue;const o=this.mates(u).find(v=>!v.held&&!v.on&&!this.units.some(w=>w.on==v.id||w.on==u.id));if(!o)continue;const [a,b]=this.cover(u)>this.cover(o)?[o,u]:[u,o];this.say('hop',{x:a.x,y:a.y,X:b.x,Y:b.y,f:a.f});return this.fuse(a,b,a.f>3?a.f:a.f+1)}return null}
  // a merge breaks the ice on the tiles around it
  thaw(c,r){for(const q of [[c+1,r],[c-1,r],[c,r+1],[c,r-1]])if(this.frozen.delete(q+'')){const p=cell(q[0],q[1],this.st.top);this.say('thaw',{x:p[0],y:p[1]})}}
  // which: 0 the normal form 4, 1 or 2 a mutation
@@ -97,12 +98,14 @@ class Game{
   const ax=adj.filter(q=>q.k=='axo');if(ax.length&&k!='axo')v+=.1+.04*Math.max(...ax.map(q=>Math.min(q.f,4)));
   if(k=='shiba'&&p)v+=Math.min(.3,.1*this.units.filter(q=>q!==u&&KIND[q.k].el=='Fire').length)*p;if(k=='shiba'&&s>=5&&adj.some(q=>ROSTER_T[q.k]=='Mythic'))m*=1.2;
   if(k=='turtle'&&p)m*=1+Math.min(.3,.03*this.wi)*p;if(k=='chick'&&s>=5&&this.t-(this.wt||0)<30)m*=1.3;if(k=='tiger'&&s>=5&&this.t-u.sit>20)cr*=2;
-  if(k=='hamster'&&p)v+=Math.min(.3*p,.02*p*(this.t-u.sit));if(u.fast>0)v+=u.fastK||.25;if(this.fest>0)v+=.6;if(u.slowT>0)v*=.55;
+  if(k=='hamster'&&p)v+=Math.min(.3*p,.02*p*(this.t-u.sit));if(u.fast>0)v+=u.fastK||.25;if(this.fest>0)v+=.6;if(u.pw>1)v+=Math.min(.4,.1*(u.pw-1));if(u.slowT>0)v*=.55;
   const sp=this.spots[u.c+','+u.r];if(sp=='steam')v+=.25;if(sp=='sugar')m*=1.25;
   const q=this.numbers2?.(u,adj,p,s)||{m:1,v:0,cr:0,R:1};
   u.m=m*q.m;u.spd=v+q.v*(u.slowT>0?.55:1);u.cr=cr+q.cr;u.R=reachOf(k,u.f)*(this.fx=='night'&&!this.lit(u)?.75:1)*q.R;u.adj=adj}
  lit(u){for(const k in this.spots)if(this.spots[k]=='lamp'){const [c,r]=k.split(',');if(Math.abs(c-u.c)<=1&&Math.abs(r-u.r)<=1)return true}return false}
- dmg(u,x=1,k=u.k){return DMG[u.f]*KIND[k].dm*u.m*x*(MM[k+u.f]||1)}
+ dmg(u,x=1,k=u.k){return DMG[u.f]*KIND[k].dm*u.m*x*(MM[k+u.f]||1)*(u.pw||1)}
+ // the number under a guardian: 100 and 100 become 200, never 199 or 201
+ show(u){const w=u.pw||1;return Math.max(1,Math.round(this.dmg(u)/w))*w}
  hold(e,t){// stops a segment's worm or an enemy, with a pause so that nothing can be stopped for ever
   if(e.w){const w=e.w;if(this.t<(w.imm||0))return false;const q=t*(w.type?.4:1);w.hold=q;w.imm=this.t+q+3}else{if(this.t<(e.imm||0))return false;const q=t*(e.boss?.35:1);e.hold=Math.max(e.hold||0,q);e.imm=this.t+q+(e.boss?4:1.5)}return true}
  push(e,px){if(e.w)e.w.push=Math.min(420,e.w.push+px*(e.w.type?.5:1));else e.d-=px*(e.boss?.3:1)}
@@ -126,7 +129,7 @@ class Game{
   if(e.hp<=0)this.dead(e,u);else if(e.kind=='bug'&&!e.boss&&k=='frog'&&this.fin('frog')&&e.hp<e.max*.1){this.say('gulp',{x:e.x,y:e.y,u});e.hp=0;this.dead(e,u)}return n}
  zaps(e,n,d,u,g=0){let c=e,done=[e];for(let i=0;i<n;i++){let b=null,bd=260;for(const q of this.T)if(q.kind!='cap'&&q.hp>0&&!done.includes(q)){const l=Math.hypot(q.x-c.x,q.y-c.y);if(l<bd){bd=l;b=q}}if(!b)break;done.push(b);d*=1+g;this.say('bolt',{x:c.x,y:c.y,X:b.x,Y:b.y,own:1});this.hit(b,d,u,{zap:1,side:1});c=b}}
  dead(e,u){e.hp=0;if(e.gone)return;e.gone=1;if(e.kind=='cap'){const n=this.spawnUnit(e.k,e.rare?2:1,[e.x,e.y],[e.x,e.y]);this.say('pop',{x:e.x,y:e.y,rare:e.rare,u:n});if(!n)this.coins+=10;return}
-  this.kills++;this.dead2?.(e,u);if(u&&u.k=='cat'&&this.fin('cat'))u.sure=3;if(this.team[0]!=null&&this.ps('fox')&&this.units.some(q=>q.k=='fox')){this.tails=(this.tails||0)+1;if(this.tails>=9){const f=this.units.filter(q=>q.k=='fox').sort((a,b)=>b.f-a.f)[0];this.tails=0;this.say('pulse',{x:f.x,y:f.y,r:f.R+60});for(const q of this.T)if(q.kind!='cap'&&q.hp>0&&Math.hypot(q.x-f.x,q.y-f.y)<f.R+90)this.hit(q,this.dmg(f,1.5*this.ps('fox')),f,{burn:1})}}
+  this.kills++;this.dead2?.(e,u);if(u&&u.k=='cat'&&this.fin('cat'))u.sure=3;if(this.team[0]!=null&&this.ps('fox')&&this.units.some(q=>q.k=='fox')){this.tails=(this.tails||0)+1;if(this.tails>=9){const f=this.units.filter(q=>q.k=='fox').sort((a,b)=>b.f-a.f||(b.pw||1)-(a.pw||1))[0];this.tails=0;this.say('pulse',{x:f.x,y:f.y,r:f.R+60});for(const q of this.T)if(q.kind!='cap'&&q.hp>0&&Math.hypot(q.x-f.x,q.y-f.y)<f.R+90)this.hit(q,this.dmg(f,1.5*this.ps('fox')),f,{burn:1})}}
   if(e.spk){const d=e.spk*this.dmg(e.su,.4);this.say('burst',{x:e.x,y:e.y,c:'crystal'});this.area(e.x,e.y,120,d,null,{dot:1})}
   if(e.boss)this.bossK=(this.bossK||0)+1;if(e.kind=='bug'){this.coins+=e.boss?120:2;this.say('kill',{x:e.x,y:e.y,k:e.boss?'boss':'bug',mob:e.type});if(e.type=='slime'){for(const m of [-1,1])this.add('slime2',Math.max(1,e.max*.4),e.d+m*34);this.say('split',{})}if(e.carry){e.carry.d=e.d;e.carry.gone=0;this.caps.push(e.carry);this.pos(e.carry)}}
   else if(e.kind=='seg'){this.coins++;this.say('kill',{x:e.x,y:e.y,k:'seg'});if(e.w.type=='emperor'&&(e.w.br=(e.w.br||0)+1)%9==0)this.add(['toad','moth','mush','snail'][e.w.br/9%4|0],e.max*3,Math.max(0,e.d))}
@@ -143,7 +146,7 @@ class Game{
   if(k=='axo')return this.hearts<=this.maxH-3||this.units.filter(u=>u.st).length>1||fr>L*.55;if(k=='hamster')return this.team.length>1&&this.team.some(j=>j!=k&&this.charge[j]>=30&&this.charge[j]<70);if(k=='panda')return this.units.length>2&&fr>L*.12;if(k=='turtle')return fr>L*.35;const q=this.useful2?.(k,fr,L,boss);if(q!=null)return q;return fr>L*(boss||F.length>8?.12:.24)}
  skill(k){if((this.charge[k]||0)<100||this.over||this.choice)return false;this.scan();this.charge[k]=0;return this.cast(k)}
  // by: the guardian that uses the skill of another one, with m times the damage
- cast(k,by,m=1){this.skills++;const U=this.units.filter(u=>u.k==k).sort((a,b)=>b.f-a.f)[0]||this.mk(k,1,-9,0),D=this.dmg(U,1)*m,T=this.foes().sort((a,b)=>b.d-a.d),fr=T[0];const x=fr?fr.x:540,y=fr?fr.y:800;
+ cast(k,by,m=1){this.skills++;const U=this.units.filter(u=>u.k==k).sort((a,b)=>b.f-a.f||(b.pw||1)-(a.pw||1))[0]||this.mk(k,1,-9,0),D=this.dmg(U,1)*m,T=this.foes().sort((a,b)=>b.d-a.d),fr=T[0];const x=fr?fr.x:540,y=fr?fr.y:800;
   const rain=(n,m,spr,o={})=>{for(let i=0;i<n&&T.length;i++){const e=T[i%Math.min(T.length,o.w||12)];this.shots.push({t:'fire',spr,x:e.x+(this.rand()-.5)*200,y:e.y-900-i*70,e,d:D*m,v:1500,o:o.o||{},ar:o.ar,u:U,delay:0})}},all=(m,o)=>T.forEach(e=>this.hit(e,D*m,U,o));
   switch(k){case 'fox':rain(12,4,'fire',{o:{burn:1}});break;case 'squirrel':rain(20,2.4,'acorn',{w:8});break;case 'chick':rain(10,3.4,'egg',{ar:120,w:5,o:{burn:1}});break;case 'hedge':all(3.2);break;
    case 'tiger':all(2.4,{zap:1});T.forEach(e=>this.hold(e,1));break;case 'panda':this.fest=8;break;case 'owl':all(1.2,{freeze:2.5});this.worms.forEach(w=>{w.imm=0;w.hold=w.type?1:2.5});break;
@@ -206,7 +209,7 @@ class Game{
   case 'axo6':{u.x1=1.3;const q=u.adj.filter(q=>q.k!='axo'&&q.f).sort((a,b)=>b.f-a.f)[0];if(q&&KIND[q.k].type!='fan'){const b=this.pick(u,u.R+60);if(b)this.attack({...u,adj:u.adj,f:Math.min(q.f,5)},b,q.k,.6)}else if((e=nr(u.R)))this.shots.push({t:'go',spr:'starb',x:u.x,y:u.y-60,e,d:D(1.4),v:760,u,o:{}});break}
   case 'peng5':if(!(e=nr(760))){u.x1=1;break}u.x1=9;this.roll(e.d+160,5000,D(3),u,{pierce:99,r:80,spr:'berg',v:420,push:8,o:{chill:1}});break;
   case 'shiba5':if(!(e=nr(u.R+60))){u.x1=.5;break}u.x1=5;this.say('soup',{x:e.x,y:e.y,r:150});for(const q of this.foes())if(Math.hypot(q.x-e.x,q.y-e.y)<170){this.hit(q,D(1.2),u,{burn:1});if(!q.w)this.push(q,130)}if(e.w)this.push(e,150);break;
-  case 'frog5':{u.x1=10;const q=this.near(u.x+(this.rand()-.5)*300,u.y+(this.rand()-.5)*300);if(q){const n=this.mk('frog',5,q[0],q[1]);n.tmp=5;n.born=this.t;n.x1=99;this.units.push(n);this.say('smoke',{x:n.x,y:n.y})}break}
+  case 'frog5':{u.x1=10;const q=this.near(u.x+(this.rand()-.5)*300,u.y+(this.rand()-.5)*300);if(q){const n=this.mk('frog',5,q[0],q[1]);n.tmp=5;n.pw=u.pw;n.born=this.t;n.x1=99;this.units.push(n);this.say('smoke',{x:n.x,y:n.y})}break}
   case 'squirrel5':if(!(e=nr(420))){u.x1=1;break}u.x1=9;this.wall(e.d+100,3,'knight');break;
   case 'sheep5':if(!this.foes().length){u.x1=1;break}u.x1=15;this.say('storm',{});for(const q of this.foes())this.hit(q,D(.7),u,{chill:1});for(const w of this.worms)w.lull=3;for(const b of this.bugs)b.slow=3;break;
   case 'chick5':if(!nr(330)){u.x1=.6;break}u.x1=8;this.say('phoenix',{x:u.x,y:u.y,r:320});this.area(u.x,u.y,310,D(3),u,{burn:1});break;
@@ -272,8 +275,8 @@ class Game{
   default:this.fly2?.(s,dt,T)}}this.shots=this.shots.filter(s=>!s.gone)}
  progress(){if(this.plan.endless)return 1;let a=0,b=0;const mu=this.plan.mul||1;for(let i=0;i<this.plan.waves.length;i++){const w=this.plan.waves[i],h=mu*((w.segs?w.head+w.segs.reduce((q,s)=>q+s[0]*s[1],0):0)+(w.mobs||[]).reduce((q,s)=>q+s[1]*s[2],0));b+=h;if(i<this.wi)a+=h}for(const w of this.worms)for(const e of w.s)a-=e.hp;for(const e of this.bugs)a-=e.hp;return Math.max(0,Math.min(1,a/b))}
  // ---- pause a stage and continue later, also after the app was closed
- snap2(){const U=u=>({k:u.k,f:u.f,c:u.c,r:u.r,id:u.id,on:u.on,sit:u.sit,tmp:u.tmp,z:u.z,x1:KIND[u.k].own?u.x1:undefined,n:KIND[u.k].own?u.n:undefined}),E=e=>{const {w,su,carry,ht,...q}=e;return carry?{...q,carry:E(carry)}:q};
+ snap2(){const U=u=>({k:u.k,f:u.f,c:u.c,r:u.r,id:u.id,on:u.on,sit:u.sit,tmp:u.tmp,pw:u.pw,z:u.z,x1:KIND[u.k].own?u.x1:undefined,n:KIND[u.k].own?u.n:undefined}),E=e=>{const {w,su,carry,ht,...q}=e;return carry?{...q,carry:E(carry)}:q};
   const o={};for(const k of ['t','hearts','maxH','coins','capN','capT','uid','kills','eaten','merges','muts','wi','once','bag','leak3','charge','tails','wt','skills','best','capBack','bossK','laps','tails','ex'])o[k]=this[k];
   if(this.choice){o.t=this.t}return JSON.parse(JSON.stringify({...o,units:this.units.filter(u=>!u.tmp).map(U),worms:this.worms.map(({s,...w})=>({...w,s:s.filter(e=>!e.gone).map(E)})),bugs:this.bugs.map(E),caps:this.caps.map(E),walls:this.walls,zones:this.zones.map(({u,...z})=>({...z,uid:u?.id})),frozen:[...this.frozen],caps0:this.plan.caps}))}
- restore(o){for(const k in o)if(!['units','worms','bugs','caps','walls','zones','frozen','caps0'].includes(k))this[k]=o[k];this.units=o.units.map(q=>{const u=this.mk(q.k,q.f,q.c,q.r);Object.assign(u,{id:q.id,on:q.on,sit:q.sit});if(q.z)u.z=q.z;if(q.x1!=null)u.x1=q.x1;if(q.n)u.n=q.n;return u});this.zones=(o.zones||[]).map(({uid,...z})=>({...z,u:this.units.find(u=>u.id==uid)})).filter(z=>z.u);this.uid=o.uid+50;this.worms=o.worms;for(const w of this.worms)for(const e of w.s)e.w=w;this.bugs=o.bugs;this.caps=o.caps;this.walls=o.walls;this.frozen=new Set(o.frozen);this.plan.caps=o.caps0;if(this.plan.endless)while(this.plan.waves.length<this.wi+2)this.plan.more(this.plan);[...this.worms.flatMap(w=>w.s),...this.bugs,...this.caps].forEach(e=>{e.ht=-9;e.bt=0;this.pos(e)});this.ev=[];this.scan();this.units.forEach(u=>this.refresh(u));return this}
+ restore(o){for(const k in o)if(!['units','worms','bugs','caps','walls','zones','frozen','caps0'].includes(k))this[k]=o[k];this.units=o.units.map(q=>{const u=this.mk(q.k,q.f,q.c,q.r);Object.assign(u,{id:q.id,on:q.on,sit:q.sit});if(q.z)u.z=q.z;if(q.pw)u.pw=q.pw;if(q.x1!=null)u.x1=q.x1;if(q.n)u.n=q.n;return u});this.zones=(o.zones||[]).map(({uid,...z})=>({...z,u:this.units.find(u=>u.id==uid)})).filter(z=>z.u);this.uid=o.uid+50;this.worms=o.worms;for(const w of this.worms)for(const e of w.s)e.w=w;this.bugs=o.bugs;this.caps=o.caps;this.walls=o.walls;this.frozen=new Set(o.frozen);this.plan.caps=o.caps0;if(this.plan.endless)while(this.plan.waves.length<this.wi+2)this.plan.more(this.plan);[...this.worms.flatMap(w=>w.s),...this.bugs,...this.caps].forEach(e=>{e.ht=-9;e.bt=0;this.pos(e)});this.ev=[];this.scan();this.units.forEach(u=>this.refresh(u));return this}
 }
